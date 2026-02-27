@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Irrigation Dashboard (MQTT)</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <main class="container">
+        <header class="header">
+            <h1 class="title">Irrigation Dashboard</h1>
+        </header>
+
+        <section class="card" aria-label="Connection">
+            <input id="brokerUrl" type="hidden" value="wss://broker.hivemq.com:8884/mqtt" />
+            <input id="deviceId" type="hidden" value="device-irrig1" />
+
+            <div class="status">
+                <div class="pill" id="connPill" data-state="disconnected">Disconnected</div>
+                <div class="pill" id="devicePill" data-state="unknown">Device: unknown</div>
+                <div class="pill" id="lastMsgPill" data-state="idle">Last msg: —</div>
+            </div>
+        </section>
+
+        <section class="grid">
+            <section class="card" aria-label="Controls">
+                <h2>Controls</h2>
+                <div class="row">
+                    <button id="pumpOnBtn" class="btn">Start Pump</button>
+                    <button id="pumpOffBtn" class="btn">Stop Pump</button>
+                    <button id="autoBtn" class="btn">Enable AUTO</button>
+                </div>
+                <div class="row">
+                    <button id="emergencyOnBtn" class="btn btn--danger">Emergency Stop</button>
+                    <button id="emergencyOffBtn" class="btn">Clear Emergency</button>
+                </div>
+                <div class="row">
+                    <button id="refreshBtn" class="btn">Refresh Status</button>
+                </div>
+                <div class="note">AUTO = soil-moisture logic + optional schedule.</div>
+            </section>
+
+            <section class="card" aria-label="Schedule">
+                <h2>Schedule</h2>
+                <div class="row row--wrap">
+                    <div class="field field--small">
+                        <label for="scheduleEnabled">Enabled</label>
+                        <select id="scheduleEnabled">
+                            <option value="false" selected>Off</option>
+                            <option value="true">On</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Times</label>
+                        <div id="scheduleList" class="scheduleList" aria-label="Schedule times list"></div>
+                        <div class="row row--wrap" style="margin-top:8px">
+                            <div class="field field--small">
+                                <label for="newScheduleTime">Add time</label>
+                                <input id="newScheduleTime" type="time" value="06:00" />
+                            </div>
+                            <div class="field field--small">
+                                <label>&nbsp;</label>
+                                <button id="addScheduleTimeBtn" class="btn">Add Time</button>
+                            </div>
+                        </div>
+                        <div class="hint">Add multiple times (e.g. 06:00 then 07:00). Remove from the list if needed.
+                        </div>
+                    </div>
+                    <div class="field field--small">
+                        <label for="durationMin">Duration (min)</label>
+                        <input id="durationMin" type="number" min="1" max="180" value="10" />
+                    </div>
+                    <div class="field field--small">
+                        <label>&nbsp;</label>
+                        <button id="scheduleRefreshBtn" class="btn">Refresh</button>
+                        <button id="saveScheduleBtn" class="btn btn--primary">Save Schedule</button>
+                    </div>
+                </div>
+                <div class="note">Schedule uses the device’s NTP time.</div>
+            </section>
+
+            <section class="card" aria-label="Threshold">
+                <h2>Moisture Threshold</h2>
+                <div class="row row--wrap">
+                    <div class="field field--small">
+                        <label for="threshold">Dry below (%)</label>
+                        <input id="threshold" type="number" min="0" max="100" value="35" />
+                    </div>
+                    <div class="field field--small">
+                        <label>&nbsp;</label>
+                        <button id="saveThresholdBtn" class="btn btn--primary">Save Threshold</button>
+                    </div>
+                </div>
+                <div class="note">Used in AUTO mode.</div>
+            </section>
+
+            <section class="card" aria-label="Live status">
+                <h2>Live Status</h2>
+                <div class="kv">
+                    <div class="k">Pump</div>
+                    <div class="v" id="pumpState">—</div>
+                    <div class="k">Mode</div>
+                    <div class="v" id="modeState">—</div>
+                    <div class="k">Emergency</div>
+                    <div class="v" id="emergencyState">—</div>
+                    <div class="k">Moisture</div>
+                    <div class="v" id="moistureState">—</div>
+                    <div class="k">Device time</div>
+                    <div class="v" id="deviceTime">—</div>
+                    <div class="k">WiFi RSSI</div>
+                    <div class="v" id="rssi">—</div>
+                    <div class="k">IP</div>
+                    <div class="v" id="ip">—</div>
+                </div>
+            </section>
+        </section>
+
+        <section class="card" aria-label="Log">
+            <h2>Log</h2>
+            <div class="log" id="log"></div>
+        </section>
+
+        <footer class="footer">
+            <div class="tiny">Tip: if you use a public broker, keep your device topics hard to guess.</div>
+        </footer>
+    </main>
+
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

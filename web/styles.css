@@ -1,0 +1,337 @@
+:root {
+    --bg: #0b1220;
+    --card: #111a2e;
+    --text: #e7eefc;
+    --muted: #a7b4d1;
+    --line: rgba(231, 238, 252, 0.12);
+    --btn: rgba(231, 238, 252, 0.10);
+    --btnHover: rgba(231, 238, 252, 0.16);
+    --primary: rgba(49, 130, 246, 0.85);
+    --danger: rgba(239, 68, 68, 0.90);
+    --ok: rgba(16, 185, 129, 0.90);
+    --warn: rgba(234, 179, 8, 0.95);
+}
+
+* {
+    box-sizing: border-box
+}
+
+html,
+body {
+    height: 100%
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: radial-gradient(1000px 700px at 20% 0%, rgba(49, 130, 246, 0.20), transparent 60%),
+        radial-gradient(900px 600px at 90% 10%, rgba(16, 185, 129, 0.12), transparent 55%),
+        var(--bg);
+    color: var(--text);
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px
+}
+
+.header {
+    margin-bottom: 14px
+}
+
+.title {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 0.2px
+}
+
+.sub {
+    margin: 6px 0 0;
+    color: var(--muted)
+}
+
+.card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+}
+
+.card h2 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: var(--text)
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr
+    }
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end
+}
+
+/* Vertical breathing room when stacking rows */
+.row+.row {
+    margin-top: 10px;
+}
+
+/* When multiple buttons are placed in the same container, add spacing */
+.btn+.btn {
+    margin-left: 20px;
+}
+
+/* Flex rows already use gap; don't double-space */
+.row .btn+.btn {
+    margin-left: 0;
+}
+
+/* Controls: consistent button sizing + spacing (even when labels change) */
+.card[aria-label="Controls"] .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+
+.card[aria-label="Controls"] .row .btn {
+    width: 100%;
+    white-space: nowrap;
+}
+
+.row--wrap {
+    flex-wrap: wrap
+}
+
+.field {
+    flex: 1;
+    min-width: 220px
+}
+
+.field--small {
+    min-width: 170px;
+    flex: 0
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px
+}
+
+input,
+select {
+    width: 100%;
+    padding: 10px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(17, 26, 46, 0.65);
+    color: var(--text);
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: rgba(49, 130, 246, 0.60)
+}
+
+.btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--btn);
+    color: var(--text);
+    cursor: pointer;
+    min-height: 42px;
+    white-space: normal;
+    transition: background .15s ease, transform .04s ease;
+}
+
+.btn:hover {
+    background: var(--btnHover)
+}
+
+.btn:active {
+    transform: translateY(1px)
+}
+
+.btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed
+}
+
+.btn--primary {
+    background: var(--primary);
+    border-color: rgba(255, 255, 255, 0.20)
+}
+
+.btn--primary:hover {
+    background: rgba(49, 130, 246, 0.95)
+}
+
+.btn--danger {
+    background: var(--danger);
+    border-color: rgba(255, 255, 255, 0.20)
+}
+
+.btn--danger:hover {
+    background: rgba(239, 68, 68, 1.0)
+}
+
+.hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted)
+}
+
+.mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
+}
+
+.status {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px
+}
+
+.pill {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: rgba(17, 26, 46, 0.55);
+}
+
+.pill[data-state="connected"] {
+    color: rgba(236, 253, 245, 0.95);
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.35)
+}
+
+.pill[data-state="disconnected"] {
+    color: rgba(254, 242, 242, 0.95);
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.30)
+}
+
+.pill[data-state="unknown"] {
+    color: var(--muted)
+}
+
+.pill[data-state="online"] {
+    color: rgba(236, 253, 245, 0.95);
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.35)
+}
+
+.pill[data-state="offline"] {
+    color: rgba(254, 242, 242, 0.95);
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.30)
+}
+
+.pill[data-state="idle"] {
+    color: var(--muted)
+}
+
+.pill[data-state="fresh"] {
+    color: rgba(219, 234, 254, 0.95);
+    background: rgba(49, 130, 246, 0.14);
+    border-color: rgba(49, 130, 246, 0.30)
+}
+
+.scheduleList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 30px;
+}
+
+.scheduleItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn--tiny {
+    padding: 6px 8px;
+    border-radius: 10px;
+    line-height: 1;
+}
+
+.topics {
+    margin-top: 12px
+}
+
+.topics summary {
+    cursor: pointer;
+    color: var(--muted)
+}
+
+.topics .mono {
+    margin-top: 8px;
+    font-size: 12px;
+    white-space: pre-wrap;
+    line-height: 1.45
+}
+
+.kv {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 8px 10px
+}
+
+.k {
+    color: var(--muted);
+    font-size: 12px
+}
+
+.v {
+    font-weight: 600
+}
+
+.note {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px
+}
+
+.log {
+    height: 160px;
+    overflow: auto;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(7, 10, 18, 0.35);
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.footer {
+    margin-top: 12px
+}
+
+.tiny {
+    color: var(--muted);
+    font-size: 12px
+}
