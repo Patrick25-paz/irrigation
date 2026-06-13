@@ -7,8 +7,8 @@
 #include <PubSubClient.h>
 
 // ---------------- WIFI ----------------
-const char* ssid     = "iPhone";
-const char* password = "1234566888";
+const char* ssid     = "Salle polyvalente";
+const char* password = "Jgiovanni@2324?";
 
 // ---------------- NTP ----------------
 WiFiUDP ntpUDP;
@@ -67,6 +67,10 @@ uint16_t scheduleDurationMin = 10;
 bool pumpActive = false;
 bool emergencyStop = false;
 
+// State tracking for event-driven telemetry updates
+bool lastPumpActive = false;
+bool lastEmergencyStop = false;
+
 int servoAngle = 0;
 int servoDirection = 1;
 unsigned long lastServoMove = 0;
@@ -84,6 +88,8 @@ enum ControlMode : uint8_t {
   MODE_MANUAL_OFF = 2
 };
 ControlMode controlMode = MODE_AUTO;
+ControlMode lastControlMode = MODE_AUTO;
+int lastPublishedMoisture = -1;
 
 // Schedule runtime state
 unsigned long autoPumpUntilEpoch = 0; // safety cutoff
@@ -286,6 +292,12 @@ void publishAvailability(const char* state, bool retained) {
 }
 
 void publishTelemetry(int moisture) {
+  // Update state tracking baselines to prevent redundant state-change triggers
+  lastPumpActive = pumpActive;
+  lastEmergencyStop = emergencyStop;
+  lastControlMode = controlMode;
+  lastPublishedMoisture = moisture;
+
   uint8_t hour = timeClient.getHours();
   uint8_t minute = timeClient.getMinutes();
   uint8_t second = timeClient.getSeconds();
@@ -646,10 +658,14 @@ void loop() {
     servoDirection = 1;
   }
 
-  // ---------------- TELEMETRY ----------------
-  if (mqtt.connected() && (currentMillis - lastTelemetryMs > 1000)) {
+  // ---------------- TELEMETRY (EVENT-DRIVEN / ON-DEMAND) ----------------
+  bool stateChanged = (pumpActive != lastPumpActive) || 
+                      (emergencyStop != lastEmergencyStop) || 
+                      (controlMode != lastControlMode) ||
+                      (abs(moisture - lastPublishedMoisture) >= 2);
+
+  if (stateChanged && mqtt.connected()) {
     publishTelemetry(moisture);
-    lastTelemetryMs = currentMillis;
   }
 
   // ---------------- SERIAL LOG ----------------

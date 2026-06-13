@@ -248,6 +248,12 @@ select:focus {
     border-color: rgba(239, 68, 68, 0.30)
 }
 
+.pill[data-state="checking"] {
+    color: rgba(254, 243, 199, 0.95);
+    background: rgba(234, 179, 8, 0.12);
+    border-color: rgba(234, 179, 8, 0.30)
+}
+
 .pill[data-state="idle"] {
     color: var(--muted)
 }

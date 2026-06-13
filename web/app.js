@@ -55,6 +55,22 @@ let lastDeviceState = {
     deviceOnline: null
 };
 
+let statusCheckTimeout = null;
+
+function checkDeviceStatus() {
+    if (statusCheckTimeout) {
+        clearTimeout(statusCheckTimeout);
+    }
+    setPill(els.devicePill, 'Checking...', 'checking');
+    publishCmd('status');
+    statusCheckTimeout = setTimeout(() => {
+        setPill(els.devicePill, 'Device: offline', 'offline');
+        lastDeviceState.deviceOnline = false;
+        statusCheckTimeout = null;
+        log('Status check timed out: Device is offline');
+    }, 3000);
+}
+
 function openScheduleRefreshWindow(ms = 5000) {
     scheduleRefreshUntilMs = Date.now() + ms;
 }
@@ -234,6 +250,13 @@ function publishConfig(partial) {
 }
 
 function handleTelemetry(message) {
+    if (statusCheckTimeout) {
+        clearTimeout(statusCheckTimeout);
+        statusCheckTimeout = null;
+    }
+    setPill(els.devicePill, 'Device: online', 'online');
+    lastDeviceState.deviceOnline = true;
+
     let data = null;
     try {
         data = JSON.parse(message);
@@ -306,7 +329,7 @@ function connect() {
 
         // Treat initial status as a refresh so the schedule shows the last device config.
         openScheduleRefreshWindow(6000);
-        publishCmd('status');
+        checkDeviceStatus();
     });
 
     client.on('reconnect', () => {
@@ -316,6 +339,10 @@ function connect() {
     client.on('close', () => {
         setConnectedUi(false);
         setPill(els.devicePill, 'Device: unknown', 'unknown');
+        if (statusCheckTimeout) {
+            clearTimeout(statusCheckTimeout);
+            statusCheckTimeout = null;
+        }
         // Keep last state shown, but ensure both emergency buttons aren't stuck hidden.
         setBtnVisible(els.emergencyOnBtn, true);
         setBtnVisible(els.emergencyOffBtn, true);
@@ -333,10 +360,9 @@ function connect() {
 
         if (topic === topics.availability) {
             const val = payload.trim().toLowerCase();
-            const online = val === 'online';
-            setPill(els.devicePill, `Device: ${online ? 'online' : val}`, online ? 'online' : 'offline');
-            lastDeviceState.deviceOnline = online;
-            log(`RX availability ${payload}`);
+            // We ignore unsolicited availability updates to let the Refresh Status button 
+            // be the sole updater of the online/offline status, preventing constant UI resets.
+            log(`RX availability (ignored): ${payload}`);
             return;
         }
 
@@ -365,6 +391,10 @@ function connect() {
 }
 
 function disconnect() {
+    if (statusCheckTimeout) {
+        clearTimeout(statusCheckTimeout);
+        statusCheckTimeout = null;
+    }
     if (!client) return;
     client.end(true);
     client = null;
@@ -384,7 +414,9 @@ els.autoBtn.addEventListener('click', () => {
 els.emergencyOnBtn.addEventListener('click', () => publishCmd('emergency_on'));
 els.emergencyOffBtn.addEventListener('click', () => publishCmd('emergency_off'));
 
-els.refreshBtn.addEventListener('click', () => publishCmd('status'));
+els.refreshBtn.addEventListener('click', () => {
+    checkDeviceStatus();
+});
 
 els.saveScheduleBtn.addEventListener('click', () => {
     const enabled = els.scheduleEnabled.value === 'true';
@@ -440,7 +472,7 @@ els.scheduleRefreshBtn.addEventListener('click', () => {
     // Refresh overwrites local edits with device config.
     scheduleDirty = false;
     openScheduleRefreshWindow(6000);
-    publishCmd('status');
+    checkDeviceStatus();
 });
 
 // Initial UI state
